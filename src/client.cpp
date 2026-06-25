@@ -4,6 +4,10 @@
 #include <iostream>
 #include <string>
 
+#include "include/json.hpp"
+
+using json = nlohmann::json;
+
 namespace ServerConfig {
 const int AdressFamily = AF_INET;
 const std::string IpAdrress = "134.185.90.121";
@@ -20,6 +24,7 @@ coap_response_t handle_response(coap_session_t* session, const coap_pdu_t* sent,
                                 const coap_mid_t mid) {
     std::cout << "Got the response from server!" << "\n";
     response_received = true;
+
     size_t data_len = 0;
     const uint8_t* data_ptr = nullptr;
     if (coap_get_data(received, &data_len, &data_ptr)) {
@@ -71,14 +76,20 @@ int main() {
     coap_pdu_t* pdu =
         coap_new_pdu(COAP_MESSAGE_CON, COAP_REQUEST_CODE_POST, session);
 
+    json message = {
+        {"body", "Hello World!"},
+        {"msgtype", "m.text"},
+    };
+    std::vector<uint8_t> message_cbor = json::to_cbor(message);
+
+    const uint8_t cbor_id = 60;
+    coap_add_option(pdu, COAP_OPTION_CONTENT_FORMAT, sizeof(cbor_id), &cbor_id);
+
     coap_add_option(pdu, COAP_OPTION_URI_PATH, strlen(URI_PATH),
                     reinterpret_cast<const uint8_t*>(URI_PATH));
 
-    const char* payload = "Hello World!";
-    coap_add_data(pdu, strlen(payload),
-                  reinterpret_cast<const uint8_t*>(payload));
-
-    std::cout << "Created PDU." << "\n";
+    // Since uint8_t is 1 byte, message_cbor.size() == amt of bytes it takes up
+    coap_add_data(pdu, message_cbor.size(), message_cbor.data());
 
     // Registering the response handler
     coap_register_response_handler(context, handle_response);
