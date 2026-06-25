@@ -2,7 +2,7 @@
 
 CXX = clang++
 
-CXXFLAGS = -std=c++23 -Wall
+CXXFLAGS = -std=c++23 
 
 INCLUDE_DIRS = -I/opt/homebrew/Cellar/libcoap/4.3.5b/include -I.
 
