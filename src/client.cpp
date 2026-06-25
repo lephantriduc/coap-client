@@ -11,7 +11,6 @@ using json = nlohmann::json;
 namespace ServerConfig {
 const int AdressFamily = AF_INET;
 const std::string IpAdrress = "134.185.90.121";
-const std::string Uri = "matrix";
 const std::uint16_t Port = 5683;
 }  // namespace ServerConfig
 
@@ -77,7 +76,7 @@ int main() {
         coap_new_pdu(COAP_MESSAGE_CON, COAP_REQUEST_CODE_POST, session);
 
     json message = {
-        {"body", "Hello World!"},
+        {"body", "Hello World"},
         {"msgtype", "m.text"},
     };
     std::vector<uint8_t> message_cbor = json::to_cbor(message);
