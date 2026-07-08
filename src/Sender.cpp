@@ -17,7 +17,7 @@ void Sender::send(int run_id, int message_order, int bandwidth_kbps,
                     // {"senderTimeTs", sender_time_ts},
                     {"bandwidthKbps", bandwidth_kbps},
                     {"latencyMs", latency_ms},
-                    {"protocol", "CoAP/CBOR"}};
+                    {"protocol", "CoAP+CBOR"}};
 
     this->client.send(message);
 }

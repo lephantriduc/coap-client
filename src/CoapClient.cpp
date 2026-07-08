@@ -6,6 +6,7 @@
 #include <chrono>
 #include <iostream>
 #include <string>
+#include <format>
 
 #include "json.hpp"
 
@@ -37,6 +38,9 @@ CoapClient::CoapClient() {
     this->session =
         coap_new_client_session(context, NULL, &server_address, COAP_PROTO_UDP);
 
+    // coap_fixed_point_t timeout_s{10, 0};
+    // coap_session_set_ack_timeout(this->session, timeout_s);
+
     coap_session_set_app_data(this->session, this);
 
     coap_register_response_handler(this->context, CoapClient::response_handler);
@@ -49,16 +53,16 @@ coap_response_t CoapClient::response_handler(coap_session_t* session,
     void* data = coap_session_get_app_data(session);
     CoapClient* client = static_cast<CoapClient*>(data);
 
-    std::cout << "Got the response from server!" << "\n";
+    coap_log_debug("Got the response from server!\n");
     client->response_received = true;
 
     size_t data_len = 0;
     const uint8_t* data_ptr = nullptr;
     if (coap_get_data(received, &data_len, &data_ptr)) {
         std::string payload(reinterpret_cast<const char*>(data_ptr), data_len);
-        std::cout << "Message read: " << payload << "\n";
+        coap_log_debug(std::format("Message read: {}\n", payload).c_str());
     } else {
-        std::cout << "Error getting message from response." << "\n";
+        coap_log_err("Error getting message from response.\n");
         return COAP_RESPONSE_FAIL;
     }
 
@@ -91,8 +95,8 @@ void CoapClient::send(json message) {
     coap_add_data(pdu, message_cbor.size(), message_cbor.data());
 
     coap_send(session, pdu);
-    std::cout << "Message sent!" << "\n";
-    std::cout << "Waiting for the response..." << "\n";
+    coap_log_debug("Message_sent!\n");
+    coap_log_debug("Waiting for the response...\n");
 
     while (!this->response_received) {
         coap_io_process(context, 100);
