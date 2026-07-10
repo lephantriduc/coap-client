@@ -3,3 +3,7 @@
 build/
 
 hihi.cpp
+
+oscore.conf
+
+*.txt
